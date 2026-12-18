@@ -11,6 +11,14 @@ Base: upstream NTM Continuum 1.0.3, Minecraft 1.20.1 Forge, built against Golem 
 
 ## Changes
 
+### Unreleased: 1.21.1 NeoForge (lean build, core only)
+- New build node `1.21.1-neoforge` (Mekanism 10.7 required). Core only: bombs, Mekanism recipes (`src/bombs-1.21`, the 1.21 recipe
+  format of the 1.20.1 recipes), Mekanism radiation, JEI shows bombs only. No Distant Horizons cloud and no drop rack yet.
+- The jar leaves out HBM's own crafting/smelting recipes, HBM advancements, the 1.20.1-format bomb recipes and the NTM: Decentralized
+  Edition world importer (`feature.de_import=false`); see `build.neoforge.gradle.kts`.
+- 1.20.1: HBM's own crafting/smelting recipes are left out of the jar (`build.forge.gradle.kts`).
+- JEI: every non-bomb HBM item and fluid is hidden (`HbmJeiPluginCommon.hideNonBombIngredients`).
+
 ### Gameplay
 - Bombs are crafted with Mekanism machines (Mekanism is now a required dependency); HBM's own recipes are removed.
   Recipes are in `src/main/resources/data/hbmbombs/recipes/` and were made more expensive (more uranium, plutonium,

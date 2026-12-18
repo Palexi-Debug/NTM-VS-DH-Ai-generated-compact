@@ -1,0 +1,15 @@
+{
+  "extra_input": {
+    "count": 4,
+    "item": "mekanism:ingot_steel"
+  },
+  "main_input": {
+    "count": 8,
+    "item": "minecraft:tnt"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:man_explosive8"
+  },
+  "type": "mekanism:combining"
+}

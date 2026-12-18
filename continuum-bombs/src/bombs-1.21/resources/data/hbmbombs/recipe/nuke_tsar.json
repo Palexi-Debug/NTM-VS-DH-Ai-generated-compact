@@ -1,0 +1,15 @@
+{
+  "extra_input": {
+    "count": 4,
+    "item": "hbm:bomb_casing"
+  },
+  "main_input": {
+    "count": 4,
+    "item": "hbm:thermonuclear_stage"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:nuke_tsar"
+  },
+  "type": "mekanism:combining"
+}

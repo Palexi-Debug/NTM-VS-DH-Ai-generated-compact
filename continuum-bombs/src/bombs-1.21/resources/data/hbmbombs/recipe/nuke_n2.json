@@ -1,0 +1,15 @@
+{
+  "extra_input": {
+    "count": 32,
+    "item": "mekanism:pellet_plutonium"
+  },
+  "main_input": {
+    "count": 4,
+    "item": "hbm:n2_charge"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:nuke_n2"
+  },
+  "type": "mekanism:combining"
+}

@@ -1,0 +1,15 @@
+{
+  "extra_input": {
+    "count": 4,
+    "item": "mekanism:ingot_osmium"
+  },
+  "main_input": {
+    "count": 8,
+    "item": "mekanism:ingot_steel"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:mike_cooling_unit"
+  },
+  "type": "mekanism:combining"
+}

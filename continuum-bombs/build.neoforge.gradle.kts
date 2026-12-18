@@ -590,3 +590,32 @@ if (propOrNull("kubejs.run") == "true" && propOrNull("deps.kubejs") != null) {
         tasks.matching { it.name == task || it.name == prepare }.configureEach { dependsOn(copy) }
     }
 }
+
+// FORK (bombs only, 1.21.1): the lean build.
+// - The bomb recipes are the Mekanism 10.7 shape of data/hbmbombs/recipes (the 1.20.1 shape stays in src/main and is left out here).
+// - HBM's own crafting/smelting recipes and advancements only serve the rest of HBM, which is switched off in this fork:
+//   they are left out of the jar, so they are not loaded, not listed by name in JEI / the recipe book, and cost no load time.
+//   The machine recipe types (hbm:assembly_machine, ...) stay, because the mod's own loaders may still read them.
+if (project.name == "1.21.1-neoforge") {
+    sourceSets["main"].resources.srcDir(rootProject.file("src/bombs-1.21/resources"))
+    val viewerTypes = setOf(
+        "minecraft:crafting_shaped", "minecraft:crafting_shapeless", "minecraft:smelting", "minecraft:blasting",
+        "minecraft:smoking", "minecraft:campfire_cooking", "minecraft:stonecutting", "minecraft:smithing",
+        "minecraft:smithing_transform", "minecraft:smithing_trim", "hbm:component_shaped", "hbm:component_shapeless",
+    )
+    val leanSpec = Spec<FileTreeElement> { element ->
+        val path = element.relativePath.pathString
+        if (element.isDirectory || !path.endsWith(".json")) {
+            false
+        } else if (path.startsWith("data/hbmbombs/recipes/") || path.startsWith("data/hbm/advancement")) {
+            true
+        } else if (path.startsWith("data/hbm/recipe/") || path.startsWith("data/hbm/recipes/")) {
+            val json = try { groovy.json.JsonSlurper().parse(element.file) } catch (e: Exception) { null }
+            (json as? Map<*, *>)?.get("type") in viewerTypes
+        } else {
+            false
+        }
+    }
+    tasks.processResources { exclude(leanSpec) }
+    tasks.jar { exclude(leanSpec) }
+}

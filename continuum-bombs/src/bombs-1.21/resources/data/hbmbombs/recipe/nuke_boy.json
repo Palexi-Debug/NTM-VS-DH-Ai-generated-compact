@@ -1,0 +1,15 @@
+{
+  "extra_input": {
+    "count": 2,
+    "item": "hbm:fissile_core"
+  },
+  "main_input": {
+    "count": 1,
+    "item": "hbm:bomb_casing"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:nuke_boy"
+  },
+  "type": "mekanism:combining"
+}

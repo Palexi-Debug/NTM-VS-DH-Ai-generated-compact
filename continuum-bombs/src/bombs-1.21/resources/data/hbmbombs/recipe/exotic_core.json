@@ -1,0 +1,17 @@
+{
+  "chemical_input": {
+    "amount": 50,
+    "chemical": "mekanism:antimatter"
+  },
+  "duration": 600,
+  "item_input": {
+    "count": 1,
+    "item": "mekanism:alloy_atomic"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:exotic_core"
+  },
+  "per_tick_usage": false,
+  "type": "mekanism:nucleosynthesizing"
+}

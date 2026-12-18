@@ -1,0 +1,16 @@
+{
+  "chemical_input": {
+    "amount": 120,
+    "tag": "mekanism:refined_obsidian"
+  },
+  "item_input": {
+    "count": 1,
+    "item": "mekanism:ingot_steel"
+  },
+  "output": {
+    "count": 1,
+    "id": "hbm:bomb_casing"
+  },
+  "per_tick_usage": false,
+  "type": "mekanism:metallurgic_infusing"
+}

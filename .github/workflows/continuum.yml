@@ -61,7 +61,7 @@ jobs:
           [ -z "$J" ] && J=$(ls continuum-bombs/**/build/libs/*.jar 2>/dev/null | head -1)
           echo "jar: $J"
           unzip -l "$J" > /tmp/jar.txt
-          echo "::notice title=Jar contents::$(echo "files: $(wc -l < /tmp/jar.txt); worldgen: $(grep -c 'data/hbm/worldgen/' /tmp/jar.txt); biome_modifier: $(grep -c 'biome_modifier/' /tmp/jar.txt); structure nbt: $(grep -c '\.nbt' /tmp/jar.txt); size: $(du -h "$J" | cut -f1)")"
+          echo "::notice title=Jar contents::$(echo "files: $(wc -l < /tmp/jar.txt); worldgen: $(grep -c 'data/hbm/worldgen/' /tmp/jar.txt); biome_modifier: $(grep -c 'biome_modifier/' /tmp/jar.txt); structure nbt: $(grep -c '\.nbt' /tmp/jar.txt); hbm recipes: $(grep -c 'data/hbm/recipes/' /tmp/jar.txt); advancements: $(grep -c 'data/hbm/advancements/' /tmp/jar.txt); size: $(du -h "$J" | cut -f1)")"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,3 +77,56 @@ jobs:
           J=$(ls continuum-bombs/versions/1.20.1-forge/build/libs/*.jar | grep -v -e sources -e dev | head -1)
           echo "release jar: $J"
           gh release create "$TAG" "$J" --target "${GITHUB_SHA}" --title "NTM-VS-DH $TAG" --notes-file continuum-bombs/CHANGELOG-CURSEFORGE.md
+
+  # 1.21.1 NeoForge, the lean build: core only (bombs, Mekanism recipes and radiation, JEI shows bombs only). Runs next to the
+  # 1.20.1 job; it is not published as a release, the jar is the build artifact.
+  build-121:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Warfactory-Official/Golem-Core
+          ref: 5675ea76693dc0300a4c9fb59af032da5ab4825a # pinned, same as the 1.20.1 job
+          path: Golem-Core
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+            25
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Add swap and show resources
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+          free -h; nproc
+      - name: Build 1.21.1 NeoForge
+        env:
+          CI: "false"
+        working-directory: continuum-bombs
+        shell: bash
+        run: |
+          set +e
+          bash ./gradlew :1.21.1-neoforge:build -x test --no-daemon --max-workers=1 -Dorg.gradle.parallel=false -Dorg.gradle.caching=false -Dorg.gradle.jvmargs='-Xmx4g -XX:+UseSerialGC -Dfile.encoding=UTF-8' -Pkotlin.daemon.jvm.options=-Xmx1g 2>&1 | tee ../build121.log
+          rc=${PIPESTATUS[0]}
+          if [ $rc -ne 0 ]; then
+            msg=$(grep -vE "EnvType|^\s*reason:|unknown enum constant" ../build121.log | grep -nE "error:|What went wrong|Execution failed|Could not|FAILED|Caused by|BUILD FAILED" -A3 | grep -v '^--$' | tail -40 | cut -c1-240 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Gradle failure 1.21.1::$msg"
+          fi
+          exit $rc
+      - name: Inspect jar
+        if: always()
+        run: |
+          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar 2>/dev/null | grep -v -e sources -e dev | head -1)
+          echo "jar: $J"
+          [ -z "$J" ] && exit 0
+          unzip -l "$J" > /tmp/jar.txt
+          echo "::notice title=Jar 1.21.1::$(echo "files: $(wc -l < /tmp/jar.txt); hbmbombs recipes: $(grep -c 'data/hbmbombs/recipe/' /tmp/jar.txt) (old folder: $(grep -c 'data/hbmbombs/recipes/' /tmp/jar.txt)); hbm recipes: $(grep -c 'data/hbm/recipe/' /tmp/jar.txt); advancements: $(grep -c 'data/hbm/advancement' /tmp/jar.txt); deimport: $(grep -c 'deimport' /tmp/jar.txt); size: $(du -h "$J" | cut -f1)")"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: continuum-bombs-neoforge-1.21.1
+          path: continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar
