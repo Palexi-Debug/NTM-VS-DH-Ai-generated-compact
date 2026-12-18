@@ -125,6 +125,15 @@ jobs:
           [ -z "$J" ] && exit 0
           unzip -l "$J" > /tmp/jar.txt
           echo "::notice title=Jar 1.21.1::$(echo "files: $(wc -l < /tmp/jar.txt); hbmbombs recipes: $(grep -c 'data/hbmbombs/recipe/' /tmp/jar.txt) (old folder: $(grep -c 'data/hbmbombs/recipes/' /tmp/jar.txt)); hbm recipes: $(grep -c 'data/hbm/recipe/' /tmp/jar.txt); advancements: $(grep -c 'data/hbm/advancement' /tmp/jar.txt); deimport: $(grep -c 'deimport' /tmp/jar.txt); size: $(du -h "$J" | cut -f1)")"
+      - name: Jar size breakdown 1.21.1
+        if: always()
+        run: |
+          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar 2>/dev/null | head -20)
+          echo "$J"
+          for f in $J; do
+            unzip -v "$f" | awk 'NR>3 && NF>=8 && $8 !~ /\/$/ {n=split($8,a,"/"); k=a[1]; if (a[1]=="assets"||a[1]=="data") k=a[1]"/"a[2]"/"a[3]; else if (a[1]=="com"||a[1]=="dev") k=a[1]"/"a[2]"/"a[3]; c[k]+=$3; u[k]+=$1; f[k]++} END{for(k in c) printf "%8.1f MB comp %8.1f MB raw %6d files  %s\n", c[k]/1048576, u[k]/1048576, f[k], k}' | sort -rn | head -16 > /tmp/breakdown.txt
+            echo "::notice title=Breakdown $(basename $f) $(du -h $f | cut -f1)::$(awk '{printf "%s%%0A", $0}' /tmp/breakdown.txt)"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
