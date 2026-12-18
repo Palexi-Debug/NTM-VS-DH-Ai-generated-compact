@@ -31,9 +31,10 @@ stonecutter {
         }
 
         // Fork: 26.1-neoforge stays registered only because Stonecutter's sources are written in its state
-        // (it is the active node); only 1.20.1-forge is built. The Fabric nodes are dropped (obfuscated Fabric
+        // (it is the active node); 1.20.1-forge and the lean 1.21.1-neoforge are built. The Fabric nodes are dropped (obfuscated Fabric
         // nodes need prebuilt Golem Core jars at configuration time).
         match("26.1", "neoforge")
+        match("1.21.1", "neoforge") // lean core-only build, see build.neoforge.gradle.kts
         match("1.20.1", "forge")
 
         vcsVersion = "26.1-neoforge"
@@ -54,6 +55,7 @@ includeBuild("../Golem-Core") {
     dependencySubstitution {
         listOf(
             "26.1-neoforge",
+            "1.21.1-neoforge",
             "1.20.1-forge",
         ).forEach { node ->
             val (mc, loader) = node.split('-', limit = 2)

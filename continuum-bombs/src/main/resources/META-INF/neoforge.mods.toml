@@ -36,15 +36,7 @@ versionRange = "[1.0.3,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# FORK (bombs only): the bombs are crafted with Mekanism machines and the fallout radiation is a Mekanism radiation source,
-# so Mekanism is required. Distant Horizons and Valkyrien Skies are not supported on this loader yet.
-[[dependencies.${mod_id}]]
-modId = "mekanism"
-type = "required"
-versionRange = "[10.7,)"
-ordering = "AFTER"
-side = "BOTH"
-
+${mekanism_dependency}
 [[dependencies.${mod_id}]]
 modId = "gemrender"
 type = "incompatible"

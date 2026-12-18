@@ -414,6 +414,18 @@ val resourceProps = mapOf(
     "java_version" to javaVersion.toString(),
     "mixin_compatibility" to if (javaVersion <= 17) "JAVA_17" else "JAVA_21",
     "pack_format" to prop("pack_format"),
+    // FORK (bombs only): only the lean 1.21.1 node requires Mekanism (its recipes and radiation); the 26.1 node is just the
+    // generator/source node and has no Mekanism.
+    "mekanism_dependency" to if (project.name == "1.21.1-neoforge") """
+# FORK (bombs only): the bombs are crafted with Mekanism machines and the fallout radiation is a Mekanism radiation source,
+# so Mekanism is required. Distant Horizons and Valkyrien Skies are not supported on this loader yet.
+[[dependencies.$modId]]
+modId = "mekanism"
+type = "required"
+versionRange = "[10.7,)"
+ordering = "AFTER"
+side = "BOTH"
+""" else "",
     // pack.mcmeta's version field, whose very name changed: 26.1 declares a supported RANGE
     // (min_format/max_format) where older versions declare a single pack_format. Keep in step
     // with the fabric buildscript — the resource is shared.
