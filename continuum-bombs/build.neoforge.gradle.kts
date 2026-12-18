@@ -617,13 +617,15 @@ if (project.name == "1.21.1-neoforge") {
     )
     val leanSpec = Spec<FileTreeElement> { element ->
         val path = element.relativePath.pathString
-        if (element.isDirectory || !path.endsWith(".json")) {
+        if (element.isDirectory) {
             false
-        } else if (path.startsWith("data/hbmbombs/recipes/") || path.startsWith("data/hbm/advancement")) {
-            true
         } else if (path.startsWith("assets/hbm/sounds/music/") || path.startsWith("assets/hbm/sounds/weapon/") ||
                 path.startsWith("assets/hbm/sounds/turret/")) {
             true // music discs, guns and turrets are not part of this fork (a missing sound only logs a warning)
+        } else if (!path.endsWith(".json")) {
+            false
+        } else if (path.startsWith("data/hbmbombs/recipes/") || path.startsWith("data/hbm/advancement")) {
+            true
         } else if (path.startsWith("data/hbm/recipe/") || path.startsWith("data/hbm/recipes/")) {
             val json = try { groovy.json.JsonSlurper().parse(element.file) } catch (e: Exception) { null }
             (json as? Map<*, *>)?.get("type") in viewerTypes
