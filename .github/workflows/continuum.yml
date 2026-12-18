@@ -120,7 +120,7 @@ jobs:
       - name: Inspect jar
         if: always()
         run: |
-          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar 2>/dev/null | grep -v -e sources -e dev | head -1)
+          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/release/*.jar 2>/dev/null | head -1)
           echo "jar: $J"
           [ -z "$J" ] && exit 0
           unzip -l "$J" > /tmp/jar.txt
@@ -128,7 +128,7 @@ jobs:
       - name: Jar size breakdown 1.21.1
         if: always()
         run: |
-          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar 2>/dev/null | head -20)
+          J=$(ls continuum-bombs/versions/1.21.1-neoforge/build/release/*.jar 2>/dev/null | head -20)
           echo "$J"
           for f in $J; do
             unzip -v "$f" | awk 'NR>3 && NF>=8 && $8 !~ /\/$/ {n=split($8,a,"/"); k=a[1]; if (a[1]=="assets"||a[1]=="data") k=a[1]"/"a[2]"/"a[3]; else if (a[1]=="com"||a[1]=="dev") k=a[1]"/"a[2]"/"a[3]; c[k]+=$3; u[k]+=$1; f[k]++} END{for(k in c) printf "%8.1f MB comp %8.1f MB raw %6d files  %s\n", c[k]/1048576, u[k]/1048576, f[k], k}' | sort -rn | head -16 > /tmp/breakdown.txt
@@ -138,4 +138,4 @@ jobs:
         if: always()
         with:
           name: continuum-bombs-neoforge-1.21.1
-          path: continuum-bombs/versions/1.21.1-neoforge/build/libs/*.jar
+          path: continuum-bombs/versions/1.21.1-neoforge/build/release/*.jar
